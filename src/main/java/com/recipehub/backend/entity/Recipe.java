@@ -2,6 +2,10 @@ package com.recipehub.backend.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+
 
 @Entity  // @Entity	Tells JPA this class represents a database entity
 @Table(name = "recipes")  //    @Table	Defines the database table name
@@ -17,8 +21,8 @@ public class Recipe {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(columnDefinition = "TEXT")
-    private String author;
+//    @Column(columnDefinition = "TEXT")
+//    private String author;
 
     private Integer preparationTime;
 
@@ -26,7 +30,9 @@ public class Recipe {
 
     private LocalDateTime createdAt;
 
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
 
 
 
@@ -63,13 +69,13 @@ public class Recipe {
         this.description = description;
     }
 
-    public String getAuthor() {
-        return author;
-    }
-
-    public void setAuthor(String author) {
-        this.author = author;
-    }
+//    public String getAuthor() {
+//        return author;
+//    }
+//
+//    public void setAuthor(String author) {
+//        this.author = author;
+//    }
 
     public Integer getPreparationTime() {
         return preparationTime;
@@ -93,5 +99,13 @@ public class Recipe {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }

@@ -1,9 +1,16 @@
 
 package com.recipehub.backend.service;
 
+import com.recipehub.backend.dto.request.RecipeRequest;
+import com.recipehub.backend.dto.response.RecipeResponse;
+import com.recipehub.backend.entity.Category;
 import com.recipehub.backend.entity.Recipe;
+import com.recipehub.backend.exception.ResourceNotFoundException;
+import com.recipehub.backend.repository.CategoryRepository;
 import com.recipehub.backend.repository.RecipeRepository;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -11,30 +18,102 @@ import java.util.List;
 public class RecipeService {
 
     private final RecipeRepository recipeRepository;
+    private final CategoryRepository categoryRepository;
 
-    public RecipeService(RecipeRepository recipeRepository) {
+    public RecipeService(
+            RecipeRepository recipeRepository,
+            CategoryRepository categoryRepository) {
         this.recipeRepository = recipeRepository;
+        this.categoryRepository = categoryRepository;
     }
 
-    public Recipe createRecipe(Recipe recipe) {
-        return recipeRepository.save(recipe);
+    @Transactional
+    public RecipeResponse createRecipe(RecipeRequest request) {
+
+        Category category = categoryRepository.findById(
+                request.categoryId()
+        ).orElseThrow(() ->
+                new RuntimeException("Category not found")
+        );
+
+        Recipe recipe = new Recipe();
+        recipe.setTitle(request.title());
+        recipe.setDescription(request.description());
+        recipe.setPreparationTime(request.preparationTime());
+        recipe.setCookingTime(request.cookingTime());
+        recipe.setCategory(category);
+
+        Recipe saved = recipeRepository.save(recipe);
+
+        return toResponse(saved);
     }
 
-    public List<Recipe> getAllRecipes() {
-        return recipeRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<RecipeResponse> getAllRecipes() {
+
+        return recipeRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Recipe getRecipeById(Long id) {
-        return recipeRepository.findById(id)
+    @Transactional(readOnly = true)
+    public RecipeResponse getRecipeById(Long id) {
+
+        Recipe recipe = recipeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Recipe not found"));
+                        new RuntimeException("Recipe not found")
+                );
+
+        return toResponse(recipe);
     }
 
+    @Transactional
+    public RecipeResponse updateRecipe(
+            Long id,
+            RecipeRequest request) {
+
+        Recipe recipe = recipeRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Recipe not found")
+                );
+
+        Category category = categoryRepository.findById(
+                request.categoryId()
+        ).orElseThrow(() ->
+                new RuntimeException("Category not found")
+        );
+
+        recipe.setTitle(request.title());
+        recipe.setDescription(request.description());
+        recipe.setPreparationTime(request.preparationTime());
+        recipe.setCookingTime(request.cookingTime());
+        recipe.setCategory(category);
+
+        return toResponse(recipeRepository.save(recipe));
+    }
+
+    @Transactional
     public void deleteRecipe(Long id) {
+
         if (!recipeRepository.existsById(id)) {
-            throw new RuntimeException("Recipe not found");
+            throw new ResourceNotFoundException("Recipe not found");
         }
 
         recipeRepository.deleteById(id);
+    }
+
+    private RecipeResponse toResponse(Recipe recipe) {
+
+        return new RecipeResponse(
+                recipe.getId(),
+                recipe.getTitle(),
+                recipe.getDescription(),
+                recipe.getPreparationTime(),
+                recipe.getCookingTime(),
+                recipe.getCreatedAt(),
+                recipe.getCategory().getId(),
+                recipe.getCategory().getName()
+        );
     }
 }

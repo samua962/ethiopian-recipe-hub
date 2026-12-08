@@ -1,8 +1,13 @@
 
 package com.recipehub.backend.controller;
 
-import com.recipehub.backend.entity.Recipe;
+import com.recipehub.backend.dto.request.RecipeRequest;
+import com.recipehub.backend.dto.response.RecipeResponse;
 import com.recipehub.backend.service.RecipeService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,23 +23,36 @@ public class RecipeController {
     }
 
     @PostMapping
-    public Recipe createRecipe(@RequestBody Recipe recipe) {
-        return recipeService.createRecipe(recipe);
+    @ResponseStatus(HttpStatus.CREATED)
+    public RecipeResponse createRecipe(
+            @Valid @RequestBody RecipeRequest request) {
+
+        return recipeService.createRecipe(request);
     }
 
     @GetMapping
-    public List<Recipe> getAllRecipes() {
+    public List<RecipeResponse> getAllRecipes() {
         return recipeService.getAllRecipes();
     }
 
     @GetMapping("/{id}")
-    public Recipe getRecipeById(@PathVariable Long id) {
+    public RecipeResponse getRecipeById(
+            @PathVariable Long id) {
+
         return recipeService.getRecipeById(id);
     }
 
+    @PutMapping("/{id}")
+    public RecipeResponse updateRecipe(
+            @PathVariable Long id,
+            @Valid @RequestBody RecipeRequest request) {
+
+        return recipeService.updateRecipe(id, request);
+    }
+
     @DeleteMapping("/{id}")
-    public String deleteRecipe(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteRecipe(@PathVariable Long id) {
         recipeService.deleteRecipe(id);
-        return "Recipe deleted successfully";
     }
 }
