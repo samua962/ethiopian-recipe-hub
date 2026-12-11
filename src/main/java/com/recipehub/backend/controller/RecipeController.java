@@ -6,7 +6,10 @@ import com.recipehub.backend.dto.response.RecipeResponse;
 import com.recipehub.backend.service.RecipeService;
 
 import jakarta.validation.Valid;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,10 +33,26 @@ public class RecipeController {
         return recipeService.createRecipe(request);
     }
 
-    @GetMapping
-    public List<RecipeResponse> getAllRecipes() {
-        return recipeService.getAllRecipes();
-    }
+   //   @GetMapping
+  //    public List<RecipeResponse> getAllRecipes() {
+ //        return recipeService.getAllRecipes();
+//    }
+//@GetMapping
+//public Page<RecipeResponse> getAllRecipes(
+//        @RequestParam(required = false) String keyword,
+//        @PageableDefault(
+//                size = 10,
+//                sort = "createdAt",
+//                direction = Sort.Direction.DESC
+//        )
+//        Pageable pageable
+//) {
+//    if (keyword == null || keyword.isBlank()) {
+//        return recipeService.getAllRecipes(pageable);
+//    }
+//
+//    return recipeService.searchRecipes(keyword.trim(), pageable);
+//}
 
     @GetMapping("/{id}")
     public RecipeResponse getRecipeById(
@@ -55,4 +74,33 @@ public class RecipeController {
     public void deleteRecipe(@PathVariable Long id) {
         recipeService.deleteRecipe(id);
     }
+
+    @GetMapping
+    public Page<RecipeResponse> getAllRecipes(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @PageableDefault(
+                    size = 10,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            )
+            Pageable pageable
+    ) {
+        if (keyword != null && !keyword.isBlank()) {
+            if (categoryId != null) {
+                return recipeService.searchRecipesByCategory(
+                        keyword.trim(), categoryId, pageable
+                );
+            }
+
+            return recipeService.searchRecipes(keyword.trim(), pageable);
+        }
+
+        if (categoryId != null) {
+            return recipeService.getRecipesByCategory(categoryId, pageable);
+        }
+
+        return recipeService.getAllRecipes(pageable);
+    }
+
 }

@@ -22,8 +22,8 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-private final AuthenticationManager authenticationManager;
-private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
     public UserService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,

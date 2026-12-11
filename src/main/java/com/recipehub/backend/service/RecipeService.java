@@ -8,7 +8,8 @@ import com.recipehub.backend.entity.Recipe;
 import com.recipehub.backend.exception.ResourceNotFoundException;
 import com.recipehub.backend.repository.CategoryRepository;
 import com.recipehub.backend.repository.RecipeRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -101,6 +102,44 @@ public class RecipeService {
         }
 
         recipeRepository.deleteById(id);
+    }
+    @Transactional(readOnly = true)
+    public Page<RecipeResponse> getAllRecipes(Pageable pageable) {
+
+        return recipeRepository.findAll(pageable)
+                .map(this::toResponse);
+    }
+    @Transactional(readOnly = true)
+    public Page<RecipeResponse> searchRecipes(
+            String keyword,
+            Pageable pageable
+    ) {
+        return recipeRepository
+                .findByTitleContainingIgnoreCase(keyword, pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RecipeResponse> getRecipesByCategory(
+            Long categoryId,
+            Pageable pageable
+    ) {
+        return recipeRepository
+                .findByCategoryId(categoryId, pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RecipeResponse> searchRecipesByCategory(
+            String keyword,
+            Long categoryId,
+            Pageable pageable
+    ) {
+        return recipeRepository
+                .findByTitleContainingIgnoreCaseAndCategoryId(
+                        keyword, categoryId, pageable
+                )
+                .map(this::toResponse);
     }
 
     private RecipeResponse toResponse(Recipe recipe) {

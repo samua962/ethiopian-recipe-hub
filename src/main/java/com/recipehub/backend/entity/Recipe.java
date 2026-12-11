@@ -7,21 +7,21 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 
 
-@Entity  // @Entity	Tells JPA this class represents a database entity
-@Table(name = "recipes")  //    @Table	Defines the database table name
+@Entity                         // @Entity Tells JPA this class represents a database entity
+@Table(name = "recipes")       //    @Table	Defines the database table name
 public class Recipe {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)    //    @GeneratedValue	Generates the ID automatically
     private  Long id;
 
-    @Column(nullable = false, length = 150)     //    @Column	Configures the database column
+    @Column(nullable = false, length = 150)             //    @Column	Configures the database column
     private  String title;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-//    @Column(columnDefinition = "TEXT")
+ //    @Column(columnDefinition = "TEXT")
 //    private String author;
 
     private Integer preparationTime;
@@ -33,8 +33,6 @@ public class Recipe {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
-
-
 
 
     public Recipe() {
